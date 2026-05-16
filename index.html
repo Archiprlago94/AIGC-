@@ -1,0 +1,824 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>INTO THE VOID — 王晗</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --black: #080808;
+    --white: #f0ede8;
+    --gold: #c9a84c;
+    --grey: #888;
+    --border: rgba(240,237,232,0.12);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--black);
+    color: var(--white);
+    font-family: 'Space Mono', monospace;
+    cursor: none;
+    overflow-x: hidden;
+  }
+
+  /* Custom cursor */
+  .cursor {
+    position: fixed;
+    width: 6px;
+    height: 6px;
+    background: var(--gold);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 9999;
+    transform: translate(-50%, -50%);
+    transition: width 0.2s, height 0.2s, opacity 0.2s;
+  }
+  .cursor-ring {
+    position: fixed;
+    width: 32px;
+    height: 32px;
+    border: 1px solid rgba(201,168,76,0.5);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 9998;
+    transform: translate(-50%, -50%);
+    transition: transform 0.08s linear, width 0.2s, height 0.2s;
+  }
+
+  /* Hero */
+  .hero {
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    padding: 4rem;
+    position: relative;
+    border-bottom: 1px solid var(--border);
+    overflow: hidden;
+  }
+
+  .hero-bg {
+    position: absolute;
+    inset: 0;
+    background-image: url('INTO_THE_VOID_04.jpg');
+    background-size: cover;
+    background-position: center 30%;
+    opacity: 0.18;
+    filter: grayscale(30%);
+    transform: scale(1.05);
+    animation: slowzoom 20s ease-in-out infinite alternate;
+  }
+
+  @keyframes slowzoom {
+    from { transform: scale(1.05); }
+    to { transform: scale(1.12); }
+  }
+
+  .hero-noise {
+    position: absolute;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+  }
+
+  .hero-index {
+    font-size: 10px;
+    letter-spacing: 0.3em;
+    color: var(--gold);
+    text-transform: uppercase;
+    margin-bottom: 2rem;
+    opacity: 0;
+    animation: fadein 1s 0.3s forwards;
+  }
+
+  .hero-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(4rem, 10vw, 9rem);
+    font-weight: 300;
+    line-height: 0.9;
+    letter-spacing: -0.02em;
+    opacity: 0;
+    animation: fadein 1s 0.5s forwards;
+  }
+
+  .hero-title em {
+    font-style: italic;
+    color: var(--gold);
+  }
+
+  .hero-sub {
+    margin-top: 1.5rem;
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    color: var(--grey);
+    text-transform: uppercase;
+    max-width: 480px;
+    line-height: 2;
+    opacity: 0;
+    animation: fadein 1s 0.8s forwards;
+  }
+
+  .hero-meta {
+    position: absolute;
+    top: 4rem;
+    right: 4rem;
+    text-align: right;
+    opacity: 0;
+    animation: fadein 1s 1s forwards;
+  }
+
+  .hero-meta p {
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    color: var(--grey);
+    text-transform: uppercase;
+    line-height: 2.2;
+  }
+
+  .hero-meta p span {
+    color: var(--white);
+  }
+
+  .scroll-hint {
+    position: absolute;
+    bottom: 2rem;
+    right: 4rem;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    font-size: 9px;
+    letter-spacing: 0.3em;
+    color: var(--grey);
+    text-transform: uppercase;
+    opacity: 0;
+    animation: fadein 1s 1.5s forwards;
+  }
+
+  .scroll-line {
+    width: 40px;
+    height: 1px;
+    background: var(--gold);
+    animation: scrollpulse 2s ease-in-out infinite;
+  }
+
+  @keyframes scrollpulse {
+    0%, 100% { width: 40px; opacity: 1; }
+    50% { width: 20px; opacity: 0.4; }
+  }
+
+  @keyframes fadein {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Nav */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    padding: 1.5rem 4rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid transparent;
+    transition: border-color 0.3s, background 0.3s;
+  }
+
+  nav.scrolled {
+    background: rgba(8,8,8,0.92);
+    border-color: var(--border);
+    backdrop-filter: blur(12px);
+  }
+
+  .nav-logo {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.1rem;
+    font-weight: 300;
+    letter-spacing: 0.1em;
+    color: var(--white);
+    text-decoration: none;
+  }
+
+  .nav-links {
+    display: flex;
+    gap: 3rem;
+    list-style: none;
+  }
+
+  .nav-links a {
+    font-size: 9px;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--grey);
+    text-decoration: none;
+    transition: color 0.2s;
+  }
+
+  .nav-links a:hover { color: var(--gold); }
+
+  /* Section base */
+  section {
+    padding: 6rem 4rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .section-label {
+    font-size: 9px;
+    letter-spacing: 0.4em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 3rem;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  .section-label::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+    max-width: 80px;
+  }
+
+  /* Concept section */
+  .concept-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4rem;
+    align-items: start;
+  }
+
+  .concept-heading {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(2rem, 4vw, 3.5rem);
+    font-weight: 300;
+    line-height: 1.1;
+    margin-bottom: 2rem;
+  }
+
+  .concept-heading em { font-style: italic; color: var(--gold); }
+
+  .concept-body {
+    font-size: 12px;
+    line-height: 2;
+    color: rgba(240,237,232,0.6);
+    margin-bottom: 1.5rem;
+  }
+
+  .concept-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 2rem;
+  }
+
+  .tag {
+    font-size: 9px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    border: 1px solid var(--border);
+    padding: 0.4rem 0.8rem;
+    color: var(--grey);
+    transition: border-color 0.2s, color 0.2s;
+  }
+
+  .tag:hover { border-color: var(--gold); color: var(--gold); }
+
+  .concept-stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2rem;
+    padding: 2.5rem;
+    border: 1px solid var(--border);
+  }
+
+  .stat-item {}
+  .stat-num {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 3rem;
+    font-weight: 300;
+    color: var(--gold);
+    line-height: 1;
+  }
+  .stat-label {
+    font-size: 9px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--grey);
+    margin-top: 0.5rem;
+  }
+
+  /* AI section */
+  .ai-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1px;
+    background: var(--border);
+    margin-top: 3rem;
+  }
+
+  .ai-card {
+    background: var(--black);
+    padding: 2rem;
+    transition: background 0.3s;
+  }
+
+  .ai-card:hover { background: #111; }
+
+  .ai-stage {
+    font-size: 9px;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 1rem;
+  }
+
+  .ai-card h3 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.4rem;
+    font-weight: 300;
+    margin-bottom: 1rem;
+  }
+
+  .ai-card p {
+    font-size: 11px;
+    line-height: 1.8;
+    color: rgba(240,237,232,0.5);
+  }
+
+  .ai-tools {
+    margin-top: 1.5rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+
+  .tool-chip {
+    font-size: 9px;
+    letter-spacing: 0.1em;
+    background: rgba(201,168,76,0.08);
+    border: 1px solid rgba(201,168,76,0.3);
+    color: var(--gold);
+    padding: 0.25rem 0.6rem;
+  }
+
+  /* Gallery */
+  #gallery { padding: 0; }
+
+  .gallery-header {
+    padding: 4rem 4rem 3rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .plate {
+    position: relative;
+    border-bottom: 1px solid var(--border);
+    overflow: hidden;
+    cursor: pointer;
+  }
+
+  .plate-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1.5rem 4rem;
+    border-bottom: 1px solid var(--border);
+    transition: background 0.3s;
+  }
+
+  .plate:hover .plate-header { background: #0f0f0f; }
+
+  .plate-num {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1rem;
+    color: var(--gold);
+    font-style: italic;
+  }
+
+  .plate-title {
+    font-size: 10px;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+  }
+
+  .plate-expand {
+    font-size: 9px;
+    letter-spacing: 0.2em;
+    color: var(--grey);
+    text-transform: uppercase;
+    transition: color 0.2s;
+  }
+
+  .plate:hover .plate-expand { color: var(--gold); }
+
+  .plate-img-wrap {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .plate.open .plate-img-wrap {
+    max-height: 2000px;
+  }
+
+  .plate-img-wrap img {
+    width: 100%;
+    display: block;
+    filter: grayscale(5%);
+    transition: filter 0.5s;
+  }
+
+  .plate-img-wrap img:hover { filter: grayscale(0%); }
+
+  .plate-caption {
+    padding: 1.5rem 4rem;
+    font-size: 10px;
+    letter-spacing: 0.15em;
+    color: var(--grey);
+    display: none;
+  }
+
+  .plate.open .plate-caption { display: block; }
+
+  /* Insight section */
+  .insight-list {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 3rem;
+    margin-top: 3rem;
+  }
+
+  .insight-item {
+    padding: 2.5rem;
+    border: 1px solid var(--border);
+    position: relative;
+    transition: border-color 0.3s;
+  }
+
+  .insight-item:hover { border-color: rgba(201,168,76,0.3); }
+
+  .insight-num {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 4rem;
+    font-weight: 300;
+    color: rgba(201,168,76,0.15);
+    position: absolute;
+    top: 1rem;
+    right: 1.5rem;
+    line-height: 1;
+  }
+
+  .insight-item h3 {
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 1rem;
+  }
+
+  .insight-item p {
+    font-size: 12px;
+    line-height: 1.9;
+    color: rgba(240,237,232,0.55);
+  }
+
+  /* Footer */
+  footer {
+    padding: 4rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+  }
+
+  .footer-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 2rem;
+    font-weight: 300;
+    font-style: italic;
+    color: var(--gold);
+  }
+
+  .footer-info p {
+    font-size: 9px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--grey);
+    line-height: 2.2;
+    text-align: right;
+  }
+
+  /* Scroll reveal */
+  .reveal {
+    opacity: 0;
+    transform: translateY(24px);
+    transition: opacity 0.8s ease, transform 0.8s ease;
+  }
+
+  .reveal.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  @media (max-width: 768px) {
+    .hero { padding: 2rem; }
+    .hero-title { font-size: 3rem; }
+    .hero-meta { display: none; }
+    nav { padding: 1rem 2rem; }
+    .nav-links { gap: 1.5rem; }
+    section { padding: 4rem 2rem; }
+    .concept-grid { grid-template-columns: 1fr; }
+    .ai-grid { grid-template-columns: 1fr; }
+    .insight-list { grid-template-columns: 1fr; }
+    .plate-header, .plate-caption { padding: 1.5rem 2rem; }
+    footer { flex-direction: column; gap: 2rem; }
+    .footer-info p { text-align: left; }
+  }
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<nav id="nav">
+  <a href="#" class="nav-logo">Into the Void</a>
+  <ul class="nav-links">
+    <li><a href="#concept">概念</a></li>
+    <li><a href="#gallery">图纸</a></li>
+    <li><a href="#ai">AI工作流</a></li>
+    <li><a href="#insight">洞察</a></li>
+  </ul>
+</nav>
+
+<!-- Hero -->
+<section class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-noise"></div>
+  <div class="hero-meta">
+    <p>项目类型 <span>城市设计</span></p>
+    <p>时间 <span>2024 秋季学期</span></p>
+    <p>合作方 <span>哈工深 × AIRILab</span></p>
+    <p>成果 <span>组内综合评分第一</span></p>
+    <p>图纸 <span>A0 × 5 张</span></p>
+  </div>
+  <p class="hero-index">Urban Design · Block Universe Theory · AIGC Workflow</p>
+  <h1 class="hero-title">Into<br><em>the Void</em></h1>
+  <p class="hero-sub">基于块宇宙理念的未来人居环境模式设计<br>华侨城创意文化园 · 深圳</p>
+  <div class="scroll-hint">
+    <span class="scroll-line"></span>
+    Scroll
+  </div>
+</section>
+
+<!-- Concept -->
+<section id="concept">
+  <div class="section-label">01 — 设计概念</div>
+  <div class="concept-grid">
+    <div class="reveal">
+      <h2 class="concept-heading">时间不<em>消逝</em>，<br>存在即真实</h2>
+      <p class="concept-body">
+        块宇宙理论（Block Universe Theory）认为过去、现在、未来同等真实地并存于四维时空中。本设计以此为锚点，在华侨城创意文化园 OCT-LOFT 地块构建一个让参与者亲身体验时间非线性的未来人居环境——dissolving the anxiety of the future by making the present choice feel eternal.
+      </p>
+      <p class="concept-body">
+        方案以"过去 P / 当下 N / 未来 F / 无时之地 THE BOX"四个空间维度组织叙事，通过 AI 驱动的情绪识别与沉浸式空间叙事，引导居者在穿越时间层叠的过程中重建对当下的感知。
+      </p>
+      <div class="concept-tags">
+        <span class="tag">Block Universe</span>
+        <span class="tag">时间折叠</span>
+        <span class="tag">情绪识别</span>
+        <span class="tag">空间叙事</span>
+        <span class="tag">AIGC</span>
+        <span class="tag">创业人群</span>
+      </div>
+    </div>
+    <div class="reveal">
+      <div class="concept-stats">
+        <div class="stat-item">
+          <div class="stat-num">24</div>
+          <div class="stat-label">规划总面积 公顷</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-num">4</div>
+          <div class="stat-label">时间维度空间</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-num">20+</div>
+          <div class="stat-label">叙事场景节点</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-num">5</div>
+          <div class="stat-label">A0 图纸成果</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Gallery -->
+<section id="gallery">
+  <div class="gallery-header reveal">
+    <div class="section-label">02 — 设计图纸</div>
+    <p style="font-size:10px;letter-spacing:0.15em;color:var(--grey);">点击各图纸展开查看高清细节</p>
+  </div>
+
+  <div class="plate" onclick="togglePlate(this)">
+    <div class="plate-header">
+      <span class="plate-num">01</span>
+      <span class="plate-title">场地分析 · 调研综合</span>
+      <span class="plate-expand">展开 ↓</span>
+    </div>
+    <div class="plate-img-wrap">
+      <img src="INTO_THE_VOID_01.jpg" alt="场地分析与综合调研" loading="lazy">
+    </div>
+    <div class="plate-caption">场地区位、上位规划、热力图分析、产业功能分布、人流行为模式调研、问卷分析与案例研究综合呈现</div>
+  </div>
+
+  <div class="plate" onclick="togglePlate(this)">
+    <div class="plate-header">
+      <span class="plate-num">02</span>
+      <span class="plate-title">总体方案 · 规划系统分析</span>
+      <span class="plate-expand">展开 ↓</span>
+    </div>
+    <div class="plate-img-wrap">
+      <img src="INTO_THE_VOID_02.jpg" alt="总体规划方案" loading="lazy">
+    </div>
+    <div class="plate-caption">总平面方案、规划系统分析、平面生成过程（AI辅助）、设计说明与块宇宙理论框架推导</div>
+  </div>
+
+  <div class="plate" onclick="togglePlate(this)">
+    <div class="plate-header">
+      <span class="plate-num">03</span>
+      <span class="plate-title">空间叙事策略 · 场景节点</span>
+      <span class="plate-expand">展开 ↓</span>
+    </div>
+    <div class="plate-img-wrap">
+      <img src="INTO_THE_VOID_03.jpg" alt="空间叙事策略" loading="lazy">
+    </div>
+    <div class="plate-caption">叙事路线设计、情节梳理、20+ 空间节点详细说明，以及基于 AIRILab + Midjourney 生成的场景效果图</div>
+  </div>
+
+  <div class="plate" onclick="togglePlate(this)">
+    <div class="plate-header">
+      <span class="plate-num">04</span>
+      <span class="plate-title">整体鸟瞰 · 时间三态演绎</span>
+      <span class="plate-expand">展开 ↓</span>
+    </div>
+    <div class="plate-img-wrap">
+      <img src="INTO_THE_VOID_04.jpg" alt="整体鸟瞰与时间三态" loading="lazy">
+    </div>
+    <div class="plate-caption">整体鸟瞰图呈现过去 / 现在 / 未来三个时间态的空间形态演变，THE BOX 核心建筑群详细场景设计</div>
+  </div>
+
+  <div class="plate" onclick="togglePlate(this)">
+    <div class="plate-header">
+      <span class="plate-num">05</span>
+      <span class="plate-title">街区详细设计 · 生活场景</span>
+      <span class="plate-expand">展开 ↓</span>
+    </div>
+    <div class="plate-img-wrap">
+      <img src="INTO_THE_VOID_05.jpg" alt="街区详细设计" loading="lazy">
+    </div>
+    <div class="plate-caption">街区剖面、生活功能衍生逻辑、生活场景展示——共创工作室、未来沙盘、时间博览会等核心功能空间的 AIGC 效果图</div>
+  </div>
+</section>
+
+<!-- AI Workflow -->
+<section id="ai">
+  <div class="section-label reveal">03 — AI 工作流</div>
+  <div class="reveal">
+    <p style="font-size:12px;line-height:2;color:rgba(240,237,232,0.6);max-width:600px;">
+      本项目为校企合作 AI 驱动设计实验，全程以 AI 工具替代传统建模与后期流程，覆盖构思→分析→生成→表达完整链路。
+    </p>
+  </div>
+  <div class="ai-grid reveal">
+    <div class="ai-card">
+      <div class="ai-stage">Phase 01</div>
+      <h3>概念构思</h3>
+      <p>以持续对话驱动设计概念迭代与框架收敛。从"块宇宙"哲学出发，通过多轮 prompt 精炼将抽象理论转化为可落地的空间设计策略。</p>
+      <div class="ai-tools">
+        <span class="tool-chip">ChatGPT</span>
+        <span class="tool-chip">Claude</span>
+        <span class="tool-chip">Gemini</span>
+      </div>
+    </div>
+    <div class="ai-card">
+      <div class="ai-stage">Phase 02</div>
+      <h3>数据分析</h3>
+      <p>AI 辅助处理调研数据，直接生成人群行为分析图、热力图可视化，将传统人工整理周期压缩至数小时内完成。</p>
+      <div class="ai-tools">
+        <span class="tool-chip">ChatGPT</span>
+        <span class="tool-chip">Gemini</span>
+      </div>
+    </div>
+    <div class="ai-card">
+      <div class="ai-stage">Phase 03</div>
+      <h3>空间渲染</h3>
+      <p>识别并解决 AIGC 图像生成的核心瓶颈：纯 2D 平面输入导致立体生成意图严重偏差。独立提出"草模 + 参考图联合输入"控制策略，有效收窄生成误差，形成可复用方法论。</p>
+      <div class="ai-tools">
+        <span class="tool-chip">AIRILab</span>
+        <span class="tool-chip">Midjourney</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Insight -->
+<section id="insight">
+  <div class="section-label reveal">04 — 设计洞察</div>
+  <div class="insight-list">
+    <div class="insight-item reveal">
+      <span class="insight-num">01</span>
+      <h3>AI 是思维的催化剂，而非决策者</h3>
+      <p>语言模型最大的价值在于打破思维定式，将"时间""焦虑""当下感"等抽象哲学概念与空间设计策略关联。但方案的最终取舍——哪个形态更有张力、哪个节点更符合创业人群的心理需求——依然是设计师的判断。</p>
+    </div>
+    <div class="insight-item reveal">
+      <span class="insight-num">02</span>
+      <h3>AIGC 生成的核心命题：控制权</h3>
+      <p>从 2D 平面到 3D 效果图的转译瓶颈，本质是"用户创意意图与模型生成结果之间的控制权问题"。草模约束形体、参考图引导风格，是把主动权留在设计师手中的关键。这一洞察同样适用于 AIGC 产品设计——工具越强，精准表达用户意图的机制就越重要。</p>
+    </div>
+    <div class="insight-item reveal">
+      <span class="insight-num">03</span>
+      <h3>多版本生成是一种新型设计方法</h3>
+      <p>AIRILab 常常在预设之外产出意外的形态细节。识别、取舍、整合不同版本的优点，本身构成了一种新的设计深化方式——AI 扮演的是"高速迭代的设计助手"角色，而非替代创作主体。</p>
+    </div>
+    <div class="insight-item reveal">
+      <span class="insight-num">04</span>
+      <h3>AI 工具的边界在后期精度</h3>
+      <p>构思与早期意向图阶段，AI 工具效率极高。但在需要几何精度和材质准确性的深化阶段，生成质量下降明显。理解工具的能力边界，决定了 AI 在工作流中的正确位置。</p>
+    </div>
+  </div>
+</section>
+
+<!-- Footer -->
+<footer>
+  <div>
+    <div class="footer-title">Into the Void</div>
+    <p style="font-size:10px;letter-spacing:0.15em;color:var(--grey);margin-top:0.5rem;">哈尔滨工业大学（深圳）× AIRILab · 2024</p>
+  </div>
+  <div class="footer-info">
+    <p>设计负责人 <span style="color:var(--white)">王晗</span></p>
+    <p>指导教师 <span style="color:var(--white)">王耀武 · 张婧远</span></p>
+    <p>组内评分 <span style="color:var(--gold)">综合第一</span></p>
+  </div>
+</footer>
+
+<script>
+  // Cursor
+  const cursor = document.getElementById('cursor');
+  const ring = document.getElementById('cursorRing');
+  let mx = 0, my = 0, rx = 0, ry = 0;
+
+  document.addEventListener('mousemove', e => {
+    mx = e.clientX; my = e.clientY;
+    cursor.style.left = mx + 'px';
+    cursor.style.top = my + 'px';
+  });
+
+  function animateRing() {
+    rx += (mx - rx) * 0.12;
+    ry += (my - ry) * 0.12;
+    ring.style.left = rx + 'px';
+    ring.style.top = ry + 'px';
+    requestAnimationFrame(animateRing);
+  }
+  animateRing();
+
+  // Nav scroll
+  const nav = document.getElementById('nav');
+  window.addEventListener('scroll', () => {
+    nav.classList.toggle('scrolled', window.scrollY > 80);
+  });
+
+  // Toggle plates
+  function togglePlate(el) {
+    const isOpen = el.classList.contains('open');
+    document.querySelectorAll('.plate').forEach(p => {
+      p.classList.remove('open');
+      p.querySelector('.plate-expand').textContent = '展开 ↓';
+    });
+    if (!isOpen) {
+      el.classList.add('open');
+      el.querySelector('.plate-expand').textContent = '收起 ↑';
+    }
+  }
+
+  // Scroll reveal
+  const reveals = document.querySelectorAll('.reveal');
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.classList.add('visible');
+        observer.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.1 });
+  reveals.forEach(r => observer.observe(r));
+</script>
+</body>
+</html>
